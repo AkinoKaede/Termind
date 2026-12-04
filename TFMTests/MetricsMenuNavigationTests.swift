@@ -176,6 +176,8 @@ struct MetricsMenuNavigationTests {
         try await waitUntil { popover.isShown }
         let view = try #require(popover.contentViewController?.view)
         let window = try #require(view.window)
+        #expect(window.level >= .popUpMenu)
+        #expect(window.collectionBehavior.contains(.fullScreenAuxiliary))
         view.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(100))
         try clickFromTop(CGPoint(x: 190, y: 49 + 59), in: view, window: window)

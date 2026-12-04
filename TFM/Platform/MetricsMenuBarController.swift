@@ -78,7 +78,20 @@ final class MetricsMenuBarController: NSObject, NSPopoverDelegate {
         popover.contentViewController = NSHostingController(rootView: view)
         popover.contentSize = MetricsMenuView.preferredSize(serverCount: model.servers.count)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        popover.contentViewController?.view.window?.makeKey()
+        if let window = popover.contentViewController?.view.window {
+            Self.raiseAboveFullScreenContent(window)
+            window.makeKey()
+        }
+    }
+
+    /// A popover window defaults to the normal level and the opening space, so
+    /// another app's full-screen window (Chrome, video players) can cover it once
+    /// Termind activates. Menu-level placement keeps it above the revealed menu
+    /// bar, and auxiliary behavior lets it share the full-screen space.
+    static func raiseAboveFullScreenContent(_ window: NSWindow) {
+        window.level = .popUpMenu
+        window.collectionBehavior.formUnion([.moveToActiveSpace, .fullScreenAuxiliary])
+        window.hidesOnDeactivate = false
     }
 
     func popoverDidShow(_ notification: Notification) {
